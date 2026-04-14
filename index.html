@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quantum Photonics Laboratory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:    #0b0e17;
+    --mid:    #1c2235;
+    --accent: #4fd1c5;
+    --accent2:#a78bfa;
+    --dim:    #8892a4;
+    --rule:   rgba(79,209,197,0.18);
+    --serif:  'Cormorant Garamond', Georgia, serif;
+    --mono:   'DM Mono', monospace;
+    --sans:   'Outfit', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: #d8dce8;
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  #bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none; opacity: 0.45;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem; height: 58px;
+    background: rgba(11,14,23,0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-brand { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+  .nav-links a { font-family: var(--sans); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  #hero {
+    position: relative; z-index: 1;
+    min-height: 92vh; display: flex; flex-direction: column; justify-content: center;
+    padding: 5rem 2.5rem 3rem; max-width: 1060px; margin: 0 auto;
+  }
+  .hero-label { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.22em; color: var(--accent); text-transform: uppercase; margin-bottom: 1.2rem; opacity:0; animation: fadeUp 0.8s 0.15s forwards; }
+  .hero-title { font-family: var(--serif); font-size: clamp(2.8rem, 6.5vw, 5.8rem); font-weight: 300; line-height: 1.08; color: #eef0f7; opacity:0; animation: fadeUp 0.9s 0.3s forwards; }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-sub { margin-top: 1.4rem; max-width: 520px; font-size: 0.95rem; font-weight: 300; color: var(--dim); line-height: 1.85; opacity:0; animation: fadeUp 0.9s 0.46s forwards; }
+  .hero-cta { margin-top: 2.4rem; display: flex; gap: 0.8rem; flex-wrap: wrap; opacity:0; animation: fadeUp 0.9s 0.6s forwards; }
+  .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.4rem; font-family: var(--sans); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; border-radius: 2px; transition: all 0.22s; cursor: pointer; }
+  .btn-primary { background: var(--accent); color: var(--ink); border: 1px solid var(--accent); }
+  .btn-primary:hover { background: transparent; color: var(--accent); }
+  .btn-ghost { background: transparent; color: var(--dim); border: 1px solid rgba(136,146,164,0.3); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-metrics { margin-top: 4rem; display: flex; gap: 2.5rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 2rem; opacity:0; animation: fadeUp 0.9s 0.75s forwards; }
+  .metric { display: flex; flex-direction: column; gap: 0.15rem; }
+  .metric-val { font-family: var(--serif); font-size: 2.4rem; font-weight: 300; color: #eef0f7; line-height: 1; }
+  .metric-val span { color: var(--accent); font-size: 1.3rem; }
+  .metric-label { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em; color: var(--dim); text-transform: uppercase; }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding: 5rem 2.5rem; }
+  .section-tag { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.7rem; }
+  .section-title { font-family: var(--serif); font-size: clamp(1.9rem, 3.5vw, 2.9rem); font-weight: 300; color: #eef0f7; line-height: 1.15; margin-bottom: 0.9rem; }
+  .section-title em { font-style: italic; color: var(--accent); }
+  .section-lead { font-size: 0.93rem; color: var(--dim); max-width: 600px; line-height: 1.85; margin-bottom: 3rem; }
+  .divider { width: 100%; height: 1px; background: var(--rule); position: relative; z-index: 1; }
+
+  /* RESEARCH */
+  .research-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5px; background: var(--rule); border: 1px solid var(--rule); }
+  .research-card { background: var(--ink); padding: 2.2rem 1.8rem; transition: background 0.28s; }
+  .research-card:hover { background: var(--mid); }
+  .card-num { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.18em; color: var(--accent); margin-bottom: 1.1rem; }
+  .card-title { font-family: var(--serif); font-size: 1.35rem; font-weight: 400; color: #eef0f7; margin-bottom: 0.75rem; line-height: 1.25; }
+  .card-body { font-size: 0.85rem; color: var(--dim); line-height: 1.78; }
+  .card-tags { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tag { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.1em; color: var(--accent2); border: 1px solid rgba(167,139,250,0.25); padding: 0.18rem 0.5rem; border-radius: 2px; }
+
+  /* TEAM */
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.8rem; }
+  .team-card { display: flex; flex-direction: column; gap: 0.5rem; }
+  .avatar { width: 100%; aspect-ratio: 1; background: var(--mid); border: 1px solid var(--rule); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 2rem; font-weight: 300; color: var(--accent); position: relative; overflow: hidden; }
+  .avatar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 60%, rgba(79,209,197,0.07)); }
+  .member-name { font-family: var(--serif); font-size: 1.1rem; font-weight: 400; color: #eef0f7; }
+  .member-role { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; }
+  .member-focus { font-size: 0.8rem; color: var(--dim); line-height: 1.65; }
+
+  /* PUBLICATIONS */
+  .pub-list { display: flex; flex-direction: column; }
+  .pub-item { display: grid; grid-template-columns: 3.2rem 1fr; gap: 1.4rem; padding: 1.8rem 0; border-bottom: 1px solid var(--rule); }
+  .pub-item:first-child { border-top: 1px solid var(--rule); }
+  .pub-year { font-family: var(--mono); font-size: 0.67rem; letter-spacing: 0.08em; color: var(--accent); padding-top: 0.2rem; }
+  .pub-title { font-family: var(--serif); font-size: 1.1rem; font-weight: 400; color: #eef0f7; line-height: 1.35; margin-bottom: 0.3rem; }
+  .pub-authors { font-size: 0.8rem; color: var(--dim); margin-bottom: 0.22rem; }
+  .pub-journal { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.08em; color: var(--accent2); }
+  .pub-links { margin-top: 0.55rem; display: flex; gap: 0.9rem; }
+  .pub-link { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); text-decoration: none; border-bottom: 1px solid rgba(136,146,164,0.3); transition: color 0.2s, border-color 0.2s; }
+  .pub-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* NEWS */
+  .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.3rem; }
+  .news-card { background: var(--mid); border: 1px solid var(--rule); padding: 1.6rem; transition: border-color 0.22s; }
+  .news-card:hover { border-color: var(--accent); }
+  .news-date { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; margin-bottom: 0.8rem; }
+  .news-headline { font-family: var(--serif); font-size: 1.05rem; color: #eef0f7; line-height: 1.35; margin-bottom: 0.5rem; }
+  .news-body { font-size: 0.82rem; color: var(--dim); line-height: 1.7; }
+
+  /* CONTACT */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+  @media (max-width: 640px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-block { display: flex; flex-direction: column; gap: 1.6rem; }
+  .contact-label { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase; margin-bottom: 0.28rem; }
+  .contact-value { font-size: 0.88rem; color: #d8dce8; line-height: 1.65; }
+  .contact-value a { color: var(--accent2); text-decoration: none; border-bottom: 1px solid rgba(167,139,250,0.3); transition: color 0.2s; }
+  .contact-value a:hover { color: var(--accent); }
+
+  /* FOOTER */
+  footer { position: relative; z-index: 1; border-top: 1px solid var(--rule); padding: 2rem 2.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; max-width: 1060px; margin: 0 auto; }
+  .footer-copy, .footer-inst { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; color: var(--dim); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="nav-brand">QPL &mdash; Quantum Photonics Lab</div>
+  <ul class="nav-links">
+    <li><a href="#research">Research</a></li>
+    <li><a href="#team">People</a></li>
+    <li><a href="#publications">Publications</a></li>
+    <li><a href="#news">News</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-label">University of &mdash; Department of Physics</div>
+  <h1 class="hero-title">Quantum<br/><em>Photonics</em><br/>Laboratory</h1>
+  <p class="hero-sub">We explore the fundamental quantum nature of light and its interactions with matter — from cavity QED and squeezed states to photonic quantum networks and topological photonics.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="#research">Our Research</a>
+    <a class="btn btn-ghost" href="#publications">Publications</a>
+    <a class="btn btn-ghost" href="#contact">Join the Group</a>
+  </div>
+  <div class="hero-metrics">
+    <div class="metric"><div class="metric-val">47<span>+</span></div><div class="metric-label">Publications</div></div>
+    <div class="metric"><div class="metric-val">12</div><div class="metric-label">Group Members</div></div>
+    <div class="metric"><div class="metric-val">8</div><div class="metric-label">Active Projects</div></div>
+    <div class="metric"><div class="metric-val">3<span>×</span></div><div class="metric-label">ERC / NSF Grants</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="research">
+  <div class="section-tag reveal">Research Areas</div>
+  <h2 class="section-title reveal">Questions we <em>pursue</em></h2>
+  <p class="section-lead reveal">Our work sits at the intersection of quantum optics, quantum information, and condensed matter physics — unified by the quantum properties of photons.</p>
+  <div class="research-grid reveal">
+    <div class="research-card">
+      <div class="card-num">01 &mdash; Research Area</div>
+      <div class="card-title">Cavity Quantum Electrodynamics</div>
+      <p class="card-body">Engineering strong light–matter coupling regimes in optical and microwave cavities, from the Jaynes–Cummings model to multi-emitter collective effects and superradiance.</p>
+      <div class="card-tags"><span class="tag">Strong Coupling</span><span class="tag">Purcell Effect</span><span class="tag">Superradiance</span></div>
+    </div>
+    <div class="research-card">
+      <div class="card-num">02 &mdash; Research Area</div>
+      <div class="card-title">Non-classical States of Light</div>
+      <p class="card-body">Generation and characterisation of squeezed, entangled, and Fock states — probing the limits of quantum metrology with optical homodyne tomography.</p>
+      <div class="card-tags"><span class="tag">Squeezed Light</span><span class="tag">Wigner Functions</span><span class="tag">Entanglement</span></div>
+    </div>
+    <div class="research-card">
+      <div class="card-num">03 &mdash; Research Area</div>
+      <div class="card-title">Photonic Quantum Networks</div>
+      <p class="card-body">Building scalable quantum repeater architectures using atomic ensembles and single-photon emitters as memory nodes, with high-fidelity Bell-state measurements.</p>
+      <div class="card-tags"><span class="tag">Quantum Repeaters</span><span class="tag">BSM</span><span class="tag">DLCZ Protocol</span></div>
+    </div>
+    <div class="research-card">
+      <div class="card-num">04 &mdash; Research Area</div>
+      <div class="card-title">Topological Photonics</div>
+      <p class="card-body">Exploring topologically protected edge states in photonic crystals and coupled resonator arrays for robust quantum state transport.</p>
+      <div class="card-tags"><span class="tag">Chern Bands</span><span class="tag">Photonic Crystals</span><span class="tag">Edge States</span></div>
+    </div>
+    <div class="research-card">
+      <div class="card-num">05 &mdash; Research Area</div>
+      <div class="card-title">Quantum Sensing & Metrology</div>
+      <p class="card-body">Harnessing quantum Fisher information and entanglement to push sensing below the standard quantum limit in atomic clocks and gravitational-wave detectors.</p>
+      <div class="card-tags"><span class="tag">QFI</span><span class="tag">NOON States</span><span class="tag">Sub-SQL Sensing</span></div>
+    </div>
+    <div class="research-card">
+      <div class="card-num">06 &mdash; Research Area</div>
+      <div class="card-title">Ultrafast Quantum Coherence</div>
+      <p class="card-body">Investigating ultrafast decoherence and dephasing mechanisms in solid-state emitters using two-dimensional spectroscopy and attosecond pulse techniques.</p>
+      <div class="card-tags"><span class="tag">2D Spectroscopy</span><span class="tag">Decoherence</span><span class="tag">Phonon Coupling</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="team">
+  <div class="section-tag reveal">The Group</div>
+  <h2 class="section-title reveal">People behind <em>the science</em></h2>
+  <p class="section-lead reveal">A collaborative team of physicists, experimentalists, and theorists united by curiosity about the quantum world.</p>
+  <div class="team-grid reveal">
+    <div class="team-card"><div class="avatar">A.R.</div><div class="member-name">Prof. Anna Reuter</div><div class="member-role">Principal Investigator</div><p class="member-focus">Cavity QED, quantum networks, ERC Consolidator Grant recipient.</p></div>
+    <div class="team-card"><div class="avatar">J.M.</div><div class="member-name">Dr. Julien Marchand</div><div class="member-role">Postdoctoral Researcher</div><p class="member-focus">Non-classical light generation, optical homodyne detection.</p></div>
+    <div class="team-card"><div class="avatar">S.K.</div><div class="member-name">Sita Krishnan</div><div class="member-role">PhD Student</div><p class="member-focus">Topological photonics, photonic crystal band engineering.</p></div>
+    <div class="team-card"><div class="avatar">T.W.</div><div class="member-name">Thomas Weiss</div><div class="member-role">PhD Student</div><p class="member-focus">Quantum repeaters, atomic ensemble memory nodes.</p></div>
+    <div class="team-card"><div class="avatar">L.P.</div><div class="member-name">Léa Petit</div><div class="member-role">PhD Student</div><p class="member-focus">Quantum metrology, sub-SQL sensing strategies.</p></div>
+    <div class="team-card"><div class="avatar">R.N.</div><div class="member-name">Ryo Nakamura</div><div class="member-role">MSc Student</div><p class="member-focus">Ultrafast spectroscopy, decoherence in solid-state emitters.</p></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="publications">
+  <div class="section-tag reveal">Selected Publications</div>
+  <h2 class="section-title reveal">Recent work</h2>
+  <p class="section-lead reveal">A selection of our recent publications. For the full list, see our <a href="#" style="color:var(--accent2);text-decoration:none;border-bottom:1px solid rgba(167,139,250,0.3)">Google Scholar</a> page.</p>
+  <div class="pub-list reveal">
+    <div class="pub-item">
+      <div class="pub-year">2024</div>
+      <div class="pub-content">
+        <div class="pub-title">Deterministic generation of multi-photon Fock states via cavity-enhanced parametric down-conversion</div>
+        <div class="pub-authors">A. Reuter, J. Marchand, S. Krishnan, <em>et al.</em></div>
+        <div class="pub-journal">Nature Physics &mdash; Vol. 20, 2024</div>
+        <div class="pub-links"><a class="pub-link" href="#">DOI</a><a class="pub-link" href="#">arXiv</a><a class="pub-link" href="#">PDF</a></div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2024</div>
+      <div class="pub-content">
+        <div class="pub-title">Topological protection of photonic edge states in a two-dimensional coupled-resonator lattice</div>
+        <div class="pub-authors">S. Krishnan, A. Reuter</div>
+        <div class="pub-journal">Physical Review Letters &mdash; 132, 143601</div>
+        <div class="pub-links"><a class="pub-link" href="#">DOI</a><a class="pub-link" href="#">arXiv</a></div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2023</div>
+      <div class="pub-content">
+        <div class="pub-title">Heisenberg-limited phase estimation with entangled photonic states and adaptive measurement</div>
+        <div class="pub-authors">L. Petit, J. Marchand, A. Reuter</div>
+        <div class="pub-journal">Optica &mdash; Vol. 10, Issue 9, pp. 1145–1152</div>
+        <div class="pub-links"><a class="pub-link" href="#">DOI</a><a class="pub-link" href="#">arXiv</a><a class="pub-link" href="#">PDF</a></div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2023</div>
+      <div class="pub-content">
+        <div class="pub-title">Atomic-ensemble quantum memory with millisecond coherence time for quantum repeater applications</div>
+        <div class="pub-authors">T. Weiss, A. Reuter</div>
+        <div class="pub-journal">Physical Review Applied &mdash; 19, 054018</div>
+        <div class="pub-links"><a class="pub-link" href="#">DOI</a><a class="pub-link" href="#">arXiv</a></div>
+      </div>
+    </div>
+    <div class="pub-item">
+      <div class="pub-year">2022</div>
+      <div class="pub-content">
+        <div class="pub-title">Strong coupling regime in a fiber Fabry–Pérot microcavity with a single colloidal quantum dot</div>
+        <div class="pub-authors">A. Reuter, J. Marchand, R. Nakamura, <em>et al.</em></div>
+        <div class="pub-journal">Nano Letters &mdash; 22(14), 5699–5706</div>
+        <div class="pub-links"><a class="pub-link" href="#">DOI</a><a class="pub-link" href="#">arXiv</a><a class="pub-link" href="#">PDF</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="news">
+  <div class="section-tag reveal">Lab News</div>
+  <h2 class="section-title reveal">Latest <em>updates</em></h2>
+  <div class="news-grid reveal">
+    <div class="news-card"><div class="news-date">March 2025</div><div class="news-headline">ERC Proof-of-Concept Grant Awarded</div><p class="news-body">Anna Reuter has been awarded an ERC PoC Grant to explore commercialisation pathways for our quantum repeater memory technology.</p></div>
+    <div class="news-card"><div class="news-date">February 2025</div><div class="news-headline">New paper in <em>Nature Physics</em></div><p class="news-body">Our work on deterministic multi-photon Fock-state generation has been published in Nature Physics. Congrats to all co-authors!</p></div>
+    <div class="news-card"><div class="news-date">January 2025</div><div class="news-headline">Léa receives Best Poster Award</div><p class="news-body">Léa Petit received the Best Poster Award at CLEO Europe 2025 for her work on Heisenberg-limited metrology.</p></div>
+    <div class="news-card"><div class="news-date">November 2024</div><div class="news-headline">New PhD positions available</div><p class="news-body">We are recruiting PhD students in topological photonics and quantum sensing. See our contact page for details.</p></div>
+    <div class="news-card"><div class="news-date">September 2024</div><div class="news-headline">Welcome, Ryo!</div><p class="news-body">Ryo Nakamura joins the lab as a Master's student to work on ultrafast spectroscopy of solid-state emitters.</p></div>
+    <div class="news-card"><div class="news-date">July 2024</div><div class="news-headline">Invited talk at ICAP 2024</div><p class="news-body">Anna Reuter gave an invited talk in Vienna on cavity-enhanced photon-number states.</p></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="contact">
+  <div class="section-tag reveal">Contact</div>
+  <h2 class="section-title reveal">Find us & <em>join the group</em></h2>
+  <p class="section-lead reveal">We are always looking for motivated PhD students and postdocs. Please get in touch with a CV and a brief description of your research interests.</p>
+  <div class="contact-grid reveal">
+    <div class="contact-block">
+      <div class="contact-item">
+        <div class="contact-label">Principal Investigator</div>
+        <div class="contact-value">Prof. Anna Reuter<br/><a href="mailto:a.reuter@university.edu">a.reuter@university.edu</a></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-label">Lab Address</div>
+        <div class="contact-value">Quantum Photonics Laboratory<br/>Department of Physics, Room 4.210<br/>University of —<br/>12345 City, Country</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-label">Open Positions</div>
+        <div class="contact-value">2 × PhD positions (topological photonics, quantum sensing)<br/>1 × Postdoctoral position (quantum networks)<br/><a href="#">View full descriptions →</a></div>
+      </div>
+    </div>
+    <div class="contact-block">
+      <div class="contact-item">
+        <div class="contact-label">Funding & Affiliations</div>
+        <div class="contact-value">European Research Council (ERC)<br/>Deutsche Forschungsgemeinschaft (DFG)<br/>Max Planck Institute for the Science of Light<br/>QuantERA / European Quantum Flagship</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-label">Links</div>
+        <div class="contact-value"><a href="#">Google Scholar</a><br/><a href="#">arXiv preprints</a><br/><a href="#">ORCID</a><br/><a href="#">Twitter / X</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">&copy; 2025 Quantum Photonics Laboratory &mdash; All rights reserved</div>
+  <div class="footer-inst">Department of Physics &mdash; University of —</div>
+</footer>
+
+<script>
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = document.body.scrollHeight; }
+  window.addEventListener('resize', resize); resize();
+  const sources = [{ x: 0.15, y: 0.3 },{ x: 0.85, y: 0.65 },{ x: 0.5, y: 0.05 }];
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const imageData = ctx.createImageData(W, H);
+    const data = imageData.data;
+    const step = 4;
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        let val = 0;
+        for (const s of sources) {
+          const dx = x - s.x * W, dy = y - s.y * H;
+          const r = Math.sqrt(dx*dx + dy*dy);
+          val += Math.sin(r * 0.018 - t * 1.8) / (1 + r * 0.003);
+        }
+        val = (val + 3) / 6;
+        const r = Math.round(val*14+11), g = Math.round(val*30+18), b = Math.round(val*80+30), a = Math.round(val*160+30);
+        for (let sy = 0; sy < step && y+sy < H; sy++) {
+          for (let sx = 0; sx < step && x+sx < W; sx++) {
+            const i = ((y+sy)*W+(x+sx))*4;
+            data[i]=r; data[i+1]=g; data[i+2]=b; data[i+3]=a;
+          }
+        }
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+    t += 0.012;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+(function () {
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  els.forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
